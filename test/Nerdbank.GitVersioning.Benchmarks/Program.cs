@@ -15,7 +15,7 @@ namespace Nerdbank.GitVersioning.Benchmarks
         private static void Main(string[] args)
         {
             ManualConfig config = ManualConfig.Create(DefaultConfig.Instance)
-                .AddJob(Job.Default.WithRuntime(CoreRuntime.Core90).AsBaseline());
+                .AddJob(Job.Default.WithRuntime(CoreRuntime.CreateForNewVersion("net11.0", ".NET 11.0")).AsBaseline());
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 config.AddJob(Job.Default.WithRuntime(ClrRuntime.Net472));
