@@ -395,5 +395,22 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    # External hosts (notably github.com) intermittently return 503, so retry after a delay.
     - name: 🔗 Markup Link Checker (mlc)
+      id: mlc
+      uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0
+      continue-on-error: true
+    - name: ⏳ Wait before retrying link check
+      if: steps.mlc.outcome == 'failure'
+      run: sleep 60
+    - name: 🔗 Markup Link Checker (mlc) retry 1
+      id: mlc_retry1
+      if: steps.mlc.outcome == 'failure'
+      uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0
+      continue-on-error: true
+    - name: ⏳ Wait before final link check
+      if: steps.mlc_retry1.outcome == 'failure'
+      run: sleep 120
+    - name: 🔗 Markup Link Checker (mlc) retry 2
+      if: steps.mlc_retry1.outcome == 'failure'
       uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0
