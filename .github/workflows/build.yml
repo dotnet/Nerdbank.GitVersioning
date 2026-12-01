@@ -118,12 +118,14 @@ jobs:
     - name: 📢 Publish nbgv tool
       shell: pwsh
       run: |
-        dotnet publish -f net8.0 -c ${{ env.BUILDCONFIGURATION }} -o ../nerdbank-gitversioning.npm/out/nbgv.cli/tools/net8.0/any /bl:"${{ runner.temp }}/_artifacts/build_logs/nbgv_publish_net8.binlog"
-        dotnet publish -f net9.0 -c ${{ env.BUILDCONFIGURATION }} -o ../nerdbank-gitversioning.npm/out/nbgv.cli/tools/net9.0/any /bl:"${{ runner.temp }}/_artifacts/build_logs/nbgv_publish_net9.binlog"
         dotnet publish -f net10.0 -c ${{ env.BUILDCONFIGURATION }} -o ../nerdbank-gitversioning.npm/out/nbgv.cli/tools/net10.0/any /bl:"${{ runner.temp }}/_artifacts/build_logs/nbgv_publish_net10.binlog"
+        dotnet publish -f net11.0 -c ${{ env.BUILDCONFIGURATION }} -o ../nerdbank-gitversioning.npm/out/nbgv.cli/tools/net11.0/any /bl:"${{ runner.temp }}/_artifacts/build_logs/nbgv_publish_net11.binlog"
       working-directory: src/nbgv
     - name: 🛠️ Build nerdbank-gitversioning NPM package
       run: yarn build
+      working-directory: src/nerdbank-gitversioning.npm
+    - name: 🧪 Test npm runtime selection
+      run: yarn test
       working-directory: src/nerdbank-gitversioning.npm
     - name: Capture .git directory
       shell: pwsh
@@ -218,13 +220,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
-            container: mcr.microsoft.com/dotnet/sdk:8.0-jammy
+            container: mcr.microsoft.com/dotnet/sdk:10.0
           - os: ubuntu-22.04
-            container: mcr.microsoft.com/dotnet/sdk:9.0-noble
-          - os: ubuntu-22.04
-            container: mcr.microsoft.com/dotnet/sdk:8.0
-          - os: ubuntu-22.04
-            container: mcr.microsoft.com/dotnet/sdk:9.0
+            container: mcr.microsoft.com/dotnet/sdk:11.0
           - os: macos-15
             container: ""
 
@@ -290,7 +288,7 @@ jobs:
         cd caketest &&
         git init &&
         dotnet new tool-manifest &&
-        dotnet tool install Cake.Tool
+        dotnet tool install Cake.Tool --version 7.0.0
 
         echo "#addin nuget:?package=Cake.GitVersioning&version=${NBGV_NuGetPackageVersion}&prerelease=true"
 
@@ -344,6 +342,8 @@ jobs:
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: global.json
+        # BenchmarkDotNet 0.15.8 does not recognize .NET 11, so benchmarks run on .NET 10.
+        dotnet-version: 10.0.x
 
     - name: Show .NET SDK info
       run: dotnet --info
@@ -362,7 +362,7 @@ jobs:
       working-directory: test/Nerdbank.GitVersioning.Benchmarks
 
     - name: Run benchmarks (packed)
-      run: dotnet run -c Release -f net9.0 --no-build -- --filter '*GetVersionBenchmarks*' --artifacts ${{ runner.temp }}/_artifacts//benchmarks/packed/${{ matrix.os }}
+      run: dotnet run -c Release -f net10.0 --no-build -- --filter '*GetVersionBenchmarks*' --artifacts ${{ runner.temp }}/_artifacts//benchmarks/packed/${{ matrix.os }}
       working-directory: test/Nerdbank.GitVersioning.Benchmarks
 
     - name: Unpack Git repositories
@@ -381,7 +381,7 @@ jobs:
         git unpack-objects < .git/objects/pack/*.pack
 
     - name: Run benchmarks (unpacked)
-      run: dotnet run -c Release -f net9.0 --no-build -- --filter '*GetVersionBenchmarks*' --artifacts ${{ runner.temp }}/_artifacts//benchmarks/unpacked/${{ matrix.os }}
+      run: dotnet run -c Release -f net10.0 --no-build -- --filter '*GetVersionBenchmarks*' --artifacts ${{ runner.temp }}/_artifacts//benchmarks/unpacked/${{ matrix.os }}
       working-directory: test/Nerdbank.GitVersioning.Benchmarks
 
     - name: Publish benchmarks artifacts
@@ -395,5 +395,22 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    # External hosts (notably github.com) intermittently return 503, so retry after a delay.
     - name: 🔗 Markup Link Checker (mlc)
+      id: mlc
+      uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0
+      continue-on-error: true
+    - name: ⏳ Wait before retrying link check
+      if: steps.mlc.outcome == 'failure'
+      run: sleep 60
+    - name: 🔗 Markup Link Checker (mlc) retry 1
+      id: mlc_retry1
+      if: steps.mlc.outcome == 'failure'
+      uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0
+      continue-on-error: true
+    - name: ⏳ Wait before final link check
+      if: steps.mlc_retry1.outcome == 'failure'
+      run: sleep 120
+    - name: 🔗 Markup Link Checker (mlc) retry 2
+      if: steps.mlc_retry1.outcome == 'failure'
       uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0

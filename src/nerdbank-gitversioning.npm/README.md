@@ -12,6 +12,8 @@ checked into the root of your git repo:
 Your NPM packages and other builds can be automatically stamped with a
 version that precisely describes the git commit that built it.
 
+The bundled `nbgv` tool requires a .NET 10 or .NET 11 runtime, with `dotnet` available on `PATH`.
+
 ## CLI use
 
 Stamp your package.json file with the git-based version:

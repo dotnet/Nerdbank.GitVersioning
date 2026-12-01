@@ -20,6 +20,13 @@
   },
   "homepage": "https://github.com/dotnet/Nerdbank.GitVersioning",
   "license": "MIT",
+  "files": [
+    "*.js",
+    "*.js.map",
+    "*.d.ts",
+    "nbgv.cli/tools/net10.0/any",
+    "nbgv.cli/tools/net11.0/any"
+  ],
   "keywords": [
     "versioning"
   ],
@@ -34,6 +41,7 @@
   },
   "dependencies": {},
   "scripts": {
-    "build": "gulp"
+    "build": "gulp",
+    "test": "gulp tsc && node --test test/core.test.js test/package.test.js"
   }
 }

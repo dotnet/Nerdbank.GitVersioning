@@ -92,6 +92,7 @@ Trigger the pipeline by adding the `auto-release` tag on a run of your main `azu
 ## Tutorial and API documentation
 
 Markup links are checked in CI with [mlc](https://github.com/becheran/mlc).
+CI retries the check twice after a delay to tolerate transient errors from external hosts, such as HTTP 503 responses.
 Run `mlc` from the repository root to use the same settings, configured in `.mlc.toml`.
 
 API and hand-written docs are found under the `docfx/` directory and are built by [docfx](https://dotnet.github.io/docfx/).
