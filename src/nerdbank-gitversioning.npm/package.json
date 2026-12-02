@@ -31,7 +31,7 @@
     "versioning"
   ],
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "del": "9.0.1",
     "gulp": "5.0.1",
     "gulp-cli": "3.1.0",
