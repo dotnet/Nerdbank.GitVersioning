@@ -2,7 +2,7 @@
 param(
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release',
-    [string]$Framework = 'net10.0',
+    [string]$Framework = 'net11.0',
     [string]$GoCommand = 'go',
     [string]$GradleCommand = 'gradle',
     [switch]$PrepareOnly
@@ -288,7 +288,7 @@ try {
             'build',
             (Join-Path $repositoryRoot 'test\Nerdbank.GitVersioning.Tests\Nerdbank.GitVersioning.Tests.csproj'),
             '--configuration', $Configuration,
-            '--framework', 'net10.0',
+            '--framework', 'net11.0',
             '--no-restore',
             '--nologo'
         )
@@ -299,7 +299,7 @@ try {
         'test',
         '--project', (Join-Path $repositoryRoot 'test\Nerdbank.GitVersioning.Tests\Nerdbank.GitVersioning.Tests.csproj'),
         '--configuration', $Configuration,
-        '--framework', 'net10.0',
+        '--framework', 'net11.0',
         '--no-build',
         '--',
         '--treenode-filter', '/*/*/AdapterVersionInfoTests/*'

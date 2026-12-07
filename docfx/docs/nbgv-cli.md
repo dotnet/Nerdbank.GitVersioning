@@ -42,6 +42,9 @@ location is `$HOME/.cargo/bin`.
 
 ## .NET CLI
 
+The .NET tool requires a .NET 10 or .NET 11 runtime. .NET 8 and .NET 9 are no longer supported.
+This requirement applies to the tool's runtime, not the target framework of the projects it versions.
+
 Perform a one-time install of the `nbgv` tool by acquiring it from the NuGet gallery.
 
 [![NuGet package](https://img.shields.io/nuget/v/nbgv?label=nbgv)](https://www.nuget.org/packages/nbgv)

@@ -23,7 +23,7 @@ dotnet test --no-build -c Release
 ```
 
 To run a specific test project, change to that project's directory first; the commands below then target it without hard-coding its path.
-The framework examples below target `Nerdbank.GitVersioning.Tests`; use `net8.0` instead for `Cake.GitVersioning.Tests`.
+The framework examples below target `Nerdbank.GitVersioning.Tests`; use `net10.0` instead for `Cake.GitVersioning.Tests`.
 
 **Run tests for a specific test project** (within that test project's directory):
 ```bash
@@ -52,12 +52,12 @@ dotnet test --no-build -c Release -- --treenode-filter "/*/*/*/*[PropertyName=va
 
 **Run tests for a specific framework only**:
 ```bash
-dotnet test --no-build -c Release --framework net10.0
+dotnet test --no-build -c Release --framework net11.0
 ```
 
 **List all available tests without running them**:
 ```bash
-dotnet run --no-build -c Release --framework net10.0 -- --list-tests
+dotnet run --no-build -c Release --framework net11.0 -- --list-tests
 ```
 
 **Key points about test filtering with TUnit / MTP v2**:

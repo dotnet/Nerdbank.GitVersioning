@@ -3,7 +3,7 @@ import * as path from 'path';
 import { execSync } from 'child_process';
 
 const nbgvPath = 'nbgv.cli';
-const preferredFrameworks = ["net10.0", "net9.0", "net8.0"];
+const preferredFrameworks = ["net11.0", "net10.0"];
 
 function getInstalledRuntimeMajors(dotnetCommand: string): Set<number> {
     try {
