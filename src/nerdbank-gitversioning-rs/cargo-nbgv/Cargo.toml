@@ -14,7 +14,7 @@ categories = ["development-tools::cargo-plugins"]
 
 [dependencies]
 nerdbank-gitversioning.workspace = true
-cargo_metadata = "0.19"
+cargo_metadata = "0.23"
 flate2 = "1.0"
 serde_json.workspace = true
 semver = "1.0"
