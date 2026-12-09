@@ -65,6 +65,8 @@ if (Test-Path -LiteralPath $testLogs) {
     Remove-Item -LiteralPath $testLogs -Recurse -Force
 }
 
+# Consumers can append MSBuild properties here, e.g. '-p:Platform=NonWindows'.
+$msbuildArgs = @()
 $extraArgs = @()
 $failedTests = 0
 $publishTrx = $PublishResults -and $env:TF_BUILD
@@ -162,6 +164,7 @@ if ($isMTP) {
             -c $Configuration `
             @frameworkArgs `
             -bl:"$projectBinLog" `
+            @msbuildArgs `
             -- `
             "$filterOption" `
             "$filterValue" `
@@ -189,7 +192,7 @@ if ($isMTP) {
                 ,'--report-trx'
                 ,'--report-trx-filename',"$($nativeAotTest.ProjectName)_$($nativeAotTest.TargetFramework)_NativeAOT_{arch}.trx"
             )
-            if ($IsWindows) {
+            if (-not ($IsMacOS -or $IsLinux)) { # i.e. $IsWindows, which is not defined on Windows PowerShell
                 $nativeAotArgs += $dumpSwitches
             }
             Write-Host "Running NativeAOT TUnit tests from '$testExecutable'." -ForegroundColor Cyan
@@ -223,6 +226,7 @@ if ($isMTP) {
         -c $Configuration `
         --filter "TestCategory!=FailsInCloudTest" `
         @vstestArgs `
+        @msbuildArgs `
         @extraArgs
     if ($LASTEXITCODE -ne 0) { $failedTests += 1 }
 

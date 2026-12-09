@@ -1,7 +1,3 @@
----
-_layout: landing
----
-
 # Overview
 
 This package adds precise, semver-compatible git commit information
