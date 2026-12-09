@@ -19,7 +19,7 @@ flate2 = "1.0"
 serde_json.workspace = true
 semver = "1.0"
 tar = "0.4"
-toml_edit = "0.22"
+toml_edit = "0.25"
 
 [dev-dependencies]
 tempfile.workspace = true
