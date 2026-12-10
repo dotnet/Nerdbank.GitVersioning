@@ -101,7 +101,7 @@ jobs:
       if: runner.os == 'Linux'
       with:
         distribution: temurin
-        java-version: '17'
+        java-version: '27'
     - name: ⚙ Install Gradle
       uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
       if: runner.os == 'Linux'

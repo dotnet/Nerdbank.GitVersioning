@@ -287,7 +287,7 @@ jobs:
       uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
       with:
         distribution: temurin
-        java-version: '17'
+        java-version: '27'
 
     - name: Install Gradle for publication
       if: ${{ env.PUBLISH_JAVA_CENTRAL == 'True' || env.PUBLISH_JAVA_PLUGIN == 'True' }}
