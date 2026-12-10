@@ -343,7 +343,7 @@ jobs:
       with:
         global-json-file: global.json
         # BenchmarkDotNet 0.15.8 does not recognize .NET 11, so benchmarks run on .NET 10.
-        dotnet-version: 10.0.x
+        dotnet-version: 11.0.x
 
     - name: Show .NET SDK info
       run: dotnet --info
