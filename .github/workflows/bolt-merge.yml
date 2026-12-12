@@ -1,0 +1,11 @@
+name: bolt-merge
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  merge:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/bolt-merge')
+    uses: servil-software-factory/.github/.github/workflows/bolt-merge.yml@e91e461f710bb10b9b00d725ce51cfe39d182999
