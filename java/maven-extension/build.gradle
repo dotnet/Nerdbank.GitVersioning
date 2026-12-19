@@ -22,7 +22,7 @@ dependencies {
 
 jar {
     manifest {
-        attributes('Automatic-Module-Name': 'com.microsoft.nerdbank.gitversioning.maven')
+        attributes('Automatic-Module-Name': 'net.nerdbank.gitversioning.maven')
     }
 }
 

@@ -9,10 +9,10 @@ executable setting.
 
 | Integration | Coordinate |
 | --- | --- |
-| Shared adapter | `com.microsoft.nerdbank-gitversioning:nbgv-adapter:0.1.0` |
-| Maven core extension | `com.microsoft.nerdbank-gitversioning:nbgv-maven-extension:0.1.0` |
-| Gradle implementation | `com.microsoft.nerdbank-gitversioning:nbgv-gradle-plugin:0.1.0` |
-| Gradle plugin ID | `com.microsoft.nerdbank-gitversioning` |
+| Shared adapter | `net.nerdbank.gitversioning:nbgv-adapter:0.1.0` |
+| Maven core extension | `net.nerdbank.gitversioning:nbgv-maven-extension:0.1.0` |
+| Gradle implementation | `net.nerdbank.gitversioning:nbgv-gradle-plugin:0.1.0` |
+| Gradle plugin ID | `net.nerdbank.gitversioning` |
 
 The adapter and Maven extension are available from Maven Central.
 The Gradle plugin is available from the Gradle Plugin Portal.
@@ -27,7 +27,7 @@ Apply the plugin in your Gradle build:
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'com.microsoft.nerdbank-gitversioning' version '0.1.0'
+    id 'net.nerdbank.gitversioning' version '0.1.0'
 }
 ```
 
@@ -47,7 +47,7 @@ Add the extension to `.mvn/extensions.xml`:
 ```xml
 <extensions>
   <extension>
-    <groupId>com.microsoft.nerdbank-gitversioning</groupId>
+    <groupId>net.nerdbank.gitversioning</groupId>
     <artifactId>nbgv-maven-extension</artifactId>
     <version>0.1.0</version>
   </extension>

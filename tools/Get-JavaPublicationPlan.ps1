@@ -15,7 +15,7 @@ $projects = @{
     'nbgv-adapter' = 'adapter-core'
     'nbgv-maven-extension' = 'maven-extension'
     'nbgv-gradle-plugin' = 'gradle-plugin'
-    'com.microsoft.nerdbank-gitversioning.gradle.plugin' = 'gradle-plugin'
+    'net.nerdbank.gitversioning.gradle.plugin' = 'gradle-plugin'
 }
 $states = @{}
 $seen = @{}
@@ -24,7 +24,7 @@ foreach ($pomFile in Get-ChildItem -LiteralPath $ArtifactDirectory -Filter '*.po
     $group = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='groupId']").InnerText
     $artifact = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='artifactId']").InnerText
     $pomVersion = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='version']").InnerText
-    if ($group -ne 'com.microsoft.nerdbank-gitversioning' -or -not $projects.ContainsKey($artifact) -or $pomVersion -ne $Version -or $seen.ContainsKey($artifact)) {
+    if ($group -ne 'net.nerdbank.gitversioning' -or -not $projects.ContainsKey($artifact) -or $pomVersion -ne $Version -or $seen.ContainsKey($artifact)) {
         throw "Unexpected Java publication coordinates in $($pomFile.FullName)."
     }
     $seen[$artifact] = $true
@@ -56,7 +56,7 @@ foreach ($project in $states.Keys | Sort-Object) {
 }
 
 # The Portal's legacy lookup API accepts Gradle 4.0, not current Gradle versions.
-$plugin = 'com.microsoft.nerdbank-gitversioning'
+$plugin = 'net.nerdbank.gitversioning'
 $response = Invoke-WebRequest -Uri "https://plugins.gradle.org/api/gradle/4.0/plugin/use/$plugin/$Version" -SkipHttpErrorCheck -TimeoutSec 60
 $result = $response.Content | ConvertFrom-Json
 if ([int]$response.StatusCode -eq 200 -and $result.id -eq $plugin -and $result.version -eq $Version) {

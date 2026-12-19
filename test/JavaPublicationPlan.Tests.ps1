@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..'
 $directory = Join-Path $root 'bin\java-publication-plan-tests'
 New-Item -ItemType Directory -Path $directory -Force | Out-Null
-$artifacts = @('nbgv-adapter', 'nbgv-maven-extension', 'nbgv-gradle-plugin', 'com.microsoft.nerdbank-gitversioning.gradle.plugin')
+$artifacts = @('nbgv-adapter', 'nbgv-maven-extension', 'nbgv-gradle-plugin', 'net.nerdbank.gitversioning.gradle.plugin')
 $responses = @{}
 $requests = [System.Collections.Generic.List[string]]::new()
 function Invoke-WebRequest {
@@ -30,7 +30,7 @@ function git {
 }
 try {
     foreach ($artifact in $artifacts) {
-        Set-Content (Join-Path $directory "$artifact.pom") "<project><groupId>com.microsoft.nerdbank-gitversioning</groupId><artifactId>$artifact</artifactId><version>0.1.0</version></project>"
+        Set-Content (Join-Path $directory "$artifact.pom") "<project><groupId>net.nerdbank.gitversioning</groupId><artifactId>$artifact</artifactId><version>0.1.0</version></project>"
         $responses[$artifact] = [pscustomobject]@{ StatusCode = 404 }
     }
     $responses.portal = [pscustomobject]@{ StatusCode = 404; Content = '{"errorCode":"UNKNOWN_PLUGIN"}' }
@@ -42,17 +42,17 @@ try {
     }
     foreach ($artifact in $artifacts) { $responses[$artifact] = [pscustomobject]@{ StatusCode = 200 } }
     Assert-Plan 0 $true | Out-Null
-    $responses.portal = [pscustomobject]@{ StatusCode = 200; Content = '{"id":"com.microsoft.nerdbank-gitversioning","version":"0.1.0"}' }
+    $responses.portal = [pscustomobject]@{ StatusCode = 200; Content = '{"id":"net.nerdbank.gitversioning","version":"0.1.0"}' }
     Assert-Plan 0 $false | Out-Null
 
     foreach ($case in @('partial', 'central-error', 'portal-error', 'wrong-portal-version')) {
         foreach ($artifact in $artifacts) { $responses[$artifact] = [pscustomobject]@{ StatusCode = 200 } }
-        $responses.portal = [pscustomobject]@{ StatusCode = 200; Content = '{"id":"com.microsoft.nerdbank-gitversioning","version":"0.1.0"}' }
+        $responses.portal = [pscustomobject]@{ StatusCode = 200; Content = '{"id":"net.nerdbank.gitversioning","version":"0.1.0"}' }
         $expected = switch ($case) {
             'partial' { $responses['nbgv-gradle-plugin'] = [pscustomobject]@{ StatusCode = 404 }; 'partially published' }
             'central-error' { $responses['nbgv-adapter'] = [pscustomobject]@{ StatusCode = 503 }; 'Maven Central lookup failed' }
             'portal-error' { $responses.portal = [pscustomobject]@{ StatusCode = 404; Content = '{"errorCode":"INVALID_GRADLE_VERSION"}' }; 'Plugin Portal lookup failed' }
-            'wrong-portal-version' { $responses.portal = [pscustomobject]@{ StatusCode = 200; Content = '{"id":"com.microsoft.nerdbank-gitversioning","version":"0.2.0"}' }; 'Plugin Portal lookup failed' }
+            'wrong-portal-version' { $responses.portal = [pscustomobject]@{ StatusCode = 200; Content = '{"id":"net.nerdbank.gitversioning","version":"0.2.0"}' }; 'Plugin Portal lookup failed' }
         }
         try {
             Assert-Plan 0 $false | Out-Null
@@ -92,7 +92,7 @@ try {
         $responses.portal = if ($case -in @('new', 'retry-portal')) {
             [pscustomobject]@{ StatusCode = 404; Content = '{"errorCode":"UNKNOWN_PLUGIN_VERSION"}' }
         } else {
-            [pscustomobject]@{ StatusCode = 200; Content = '{"id":"com.microsoft.nerdbank-gitversioning","version":"0.1.0"}' }
+            [pscustomobject]@{ StatusCode = 200; Content = '{"id":"net.nerdbank.gitversioning","version":"0.1.0"}' }
         }
         $requests.Clear()
         if (Test-Path -LiteralPath $extracted) {
