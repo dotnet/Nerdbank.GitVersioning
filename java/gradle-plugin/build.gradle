@@ -22,8 +22,8 @@ gradlePlugin {
 
     plugins {
         nbgv {
-            id = 'com.microsoft.nerdbank-gitversioning'
-            implementationClass = 'com.microsoft.nbgv.gradle.NbgvPlugin'
+            id = 'net.nerdbank.gitversioning'
+            implementationClass = 'net.nerdbank.gitversioning.gradle.NbgvPlugin'
             displayName = 'Nerdbank.GitVersioning'
             description = project.description
             tags.set(['git', 'semver', 'versioning', 'build'])

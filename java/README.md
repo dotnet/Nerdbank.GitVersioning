@@ -20,7 +20,7 @@ prerelease and build metadata; these integrations do not append `-SNAPSHOT`.
 
 ## Gradle binary plugin
 
-Apply `com.microsoft.nerdbank-gitversioning`. The plugin uses a Gradle `ValueSource`, sets
+Apply `net.nerdbank.gitversioning`. The plugin uses a Gradle `ValueSource`, sets
 `project.version` and Maven/Ivy publication versions, and adds tracked inputs and these attributes to
 every `Jar` manifest:
 
@@ -34,7 +34,7 @@ every `Jar` manifest:
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'com.microsoft.nerdbank-gitversioning' version '<version>'
+    id 'net.nerdbank.gitversioning' version '<version>'
 }
 
 // Optional. It must be one executable, not a command with arguments.
@@ -60,7 +60,7 @@ Install the extension through `.mvn/extensions.xml`:
 ```xml
 <extensions>
   <extension>
-    <groupId>com.microsoft.nerdbank-gitversioning</groupId>
+    <groupId>net.nerdbank.gitversioning</groupId>
     <artifactId>nbgv-maven-extension</artifactId>
     <version><!-- integration version --></version>
   </extension>
@@ -114,7 +114,7 @@ gradle clean test \
 ```
 
 The command stages a local Maven repository in `build/maven-repository`.
-The group is `com.microsoft.nerdbank-gitversioning`, with artifacts
+The group is `net.nerdbank.gitversioning`, with artifacts
 `nbgv-adapter`, `nbgv-maven-extension`, and `nbgv-gradle-plugin`, all initially
 at version 0.1.0.
 See the [Java acquisition and migration guide][java-docs] and

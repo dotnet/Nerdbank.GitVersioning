@@ -16,7 +16,7 @@ def publicationDescriptions = [
 ]
 
 allprojects {
-    group = 'com.microsoft.nerdbank-gitversioning'
+    group = 'net.nerdbank.gitversioning'
     version = integrationVersion
 
     repositories {
