@@ -32,7 +32,7 @@ Configure the verified Maven Central namespace, Plugin Portal account, and signi
 Do not expose these credentials to pull-request jobs.
 
 1. Repeat collision/ownership checks for `nerdbank-gitversioning-build`, `cargo-nbgv`,
-   `com.microsoft.nerdbank-gitversioning`, and the matching Gradle plugin ID.
+   `net.nerdbank.gitversioning`, and the matching Gradle plugin ID.
 2. Use the existing `cargo publish --workspace` release step for `nerdbank-gitversioning`, `nbgv`, `nerdbank-gitversioning-build`, and `cargo-nbgv`, publishing the shared library before its dependents.
    Do not publish a build helper under the native CLI's `nbgv` name.
 3. Create and push the signed Go tag `go/v0.1.0`; Go modules have no upload

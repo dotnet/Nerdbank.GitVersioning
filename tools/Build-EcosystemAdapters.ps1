@@ -153,7 +153,7 @@ $expectedJavaArtifacts = @(
     "nbgv-gradle-plugin-$integrationVersion-sources.jar",
     "nbgv-gradle-plugin-$integrationVersion-javadoc.jar",
     "nbgv-gradle-plugin-$integrationVersion.pom",
-    "com.microsoft.nerdbank-gitversioning.gradle.plugin-$integrationVersion.pom"
+    "net.nerdbank.gitversioning.gradle.plugin-$integrationVersion.pom"
 )
 foreach ($fileName in $expectedJavaArtifacts) {
     if (-not (Get-ChildItem -Path $javaRepository -Filter $fileName -File -Recurse)) {
@@ -171,9 +171,9 @@ Copy-Item (Join-Path $repositoryRoot 'LICENSE') (Join-Path $javaOutput.FullName 
     rustVersion = $rustVersion
     rustCrates = $rustCrates
     goModule = 'github.com/dotnet/Nerdbank.GitVersioning/go'
-    mavenGroup = 'com.microsoft.nerdbank-gitversioning'
+    mavenGroup = 'net.nerdbank.gitversioning'
     mavenArtifacts = @('nbgv-adapter', 'nbgv-maven-extension', 'nbgv-gradle-plugin')
-    gradlePlugin = 'com.microsoft.nerdbank-gitversioning'
+    gradlePlugin = 'net.nerdbank.gitversioning'
 } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $OutputPath 'packages.json')
 
 $packageFiles = Get-ChildItem $OutputPath -Recurse -File

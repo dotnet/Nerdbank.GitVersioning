@@ -4,7 +4,7 @@
     <component>
       <role>org.apache.maven.model.building.ModelProcessor</role>
       <role-hint>default</role-hint>
-      <implementation>com.microsoft.nbgv.maven.NbgvModelProcessor</implementation>
+      <implementation>net.nerdbank.gitversioning.maven.NbgvModelProcessor</implementation>
       <requirements>
         <requirement>
           <role>org.apache.maven.model.locator.ModelLocator</role>
