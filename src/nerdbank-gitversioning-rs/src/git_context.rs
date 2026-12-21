@@ -370,9 +370,8 @@ impl GitContext {
         let remotes = repository.remotes()?;
         let mut remote_names = Vec::new();
         for remote in remotes.iter() {
-            if let Some(name) = remote? {
-                remote_names.push(name.to_owned());
-            }
+            let name = remote?;
+            remote_names.push(name.to_owned());
         }
         for preferred in ["upstream", "origin"] {
             if remote_names.iter().any(|name| name == preferred)
@@ -393,9 +392,8 @@ impl GitContext {
         let mut local_branches = Vec::new();
         for branch in repository.branches(Some(BranchType::Local))? {
             let (branch, _) = branch?;
-            if let Some(name) = branch.name()? {
-                local_branches.push(name.to_owned());
-            }
+            let name = branch.name()?;
+            local_branches.push(name.to_owned());
         }
         if local_branches.len() == 1 {
             return Ok(local_branches.remove(0));
