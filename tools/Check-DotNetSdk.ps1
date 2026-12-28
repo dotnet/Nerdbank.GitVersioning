@@ -29,7 +29,7 @@ try {
     Write-Output $true
     exit 0
 } catch {
-    # I don't know why, but on some build agents (e.g. MicroBuild), an exception is thrown from the `dotnet` invocation when a match is not found.
+    # I don't know why, but on some build agents, an exception is thrown from the `dotnet` invocation when a match is not found.
     Write-Output $false
     exit 3
 } finally {

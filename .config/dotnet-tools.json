@@ -38,7 +38,7 @@
       "rollForward": false
     },
     "dotnet-symbol": {
-      "version": "10.0.750501",
+      "version": "11.0.756701",
       "commands": [
         "dotnet-symbol"
       ],
