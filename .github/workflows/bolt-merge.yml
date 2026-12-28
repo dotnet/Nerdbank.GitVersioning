@@ -8,4 +8,4 @@ permissions:
 jobs:
   merge:
     if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/bolt-merge')
-    uses: AArnott/servil-software-factory-.github/.github/workflows/bolt-merge.yml@91cd53076678814c7e20a865a2e74a85bb9fcd3b
+    uses: servil-software-factory/.github/.github/workflows/bolt-merge.yml@f413e9849707817749149fbf2d157e063fb3a43c
