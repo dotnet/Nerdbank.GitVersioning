@@ -71,6 +71,13 @@ namespace Nerdbank.GitVersioning.Tasks
 
         internal static unsafe bool TryGetPublicKeyFromPrivateKeyBlob(byte[] blob, out byte[] publicKey)
         {
+            publicKey = null;
+
+            if (blob is null || blob.Length < OffsetToKeyData)
+            {
+                return false;
+            }
+
             fixed (byte* blobPtr = blob)
             {
                 var header = (BlobHeader*)blobPtr;
@@ -79,13 +86,14 @@ namespace Nerdbank.GitVersioning.Tasks
                 byte version = header->Version;
                 uint modulusBitLength = rsa->BitLen;
                 uint exponent = rsa->PubExp;
-                byte[] modulus = new byte[modulusBitLength >> 3];
+                int modulusLength = (int)(modulusBitLength >> 3);
 
-                if (blob.Length - OffsetToKeyData < modulus.Length)
+                if (modulusLength <= 0 || blob.Length - OffsetToKeyData < modulusLength)
                 {
-                    publicKey = null;
                     return false;
                 }
+
+                byte[] modulus = new byte[modulusLength];
 
                 Marshal.Copy((nint)(blobPtr + OffsetToKeyData), modulus, 0, modulus.Length);
 

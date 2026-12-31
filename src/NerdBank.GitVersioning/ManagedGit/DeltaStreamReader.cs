@@ -46,43 +46,43 @@ public static class DeltaStreamReader
             // offset1
             if ((instruction & 0b0000_0001) != 0)
             {
-                value.Offset |= (byte)stream.ReadByte();
+                value.Offset |= ReadByteOrThrow(stream);
             }
 
             // offset2
             if ((instruction & 0b0000_0010) != 0)
             {
-                value.Offset |= (byte)stream.ReadByte() << 8;
+                value.Offset |= ReadByteOrThrow(stream) << 8;
             }
 
             // offset3
             if ((instruction & 0b0000_0100) != 0)
             {
-                value.Offset |= (byte)stream.ReadByte() << 16;
+                value.Offset |= ReadByteOrThrow(stream) << 16;
             }
 
             // offset4
             if ((instruction & 0b0000_1000) != 0)
             {
-                value.Offset |= (byte)stream.ReadByte() << 24;
+                value.Offset |= ReadByteOrThrow(stream) << 24;
             }
 
             // size1
             if ((instruction & 0b0001_0000) != 0)
             {
-                value.Size = (byte)stream.ReadByte();
+                value.Size = ReadByteOrThrow(stream);
             }
 
             // size2
             if ((instruction & 0b0010_0000) != 0)
             {
-                value.Size |= (byte)stream.ReadByte() << 8;
+                value.Size |= ReadByteOrThrow(stream) << 8;
             }
 
             // size3
             if ((instruction & 0b0100_0000) != 0)
             {
-                value.Size |= (byte)stream.ReadByte() << 16;
+                value.Size |= ReadByteOrThrow(stream) << 16;
             }
 
             // Size zero is automatically converted to 0x10000.
@@ -132,47 +132,68 @@ public static class DeltaStreamReader
             // offset1
             if ((instruction & 0b0000_0001) != 0)
             {
-                value.Offset |= span[i++];
+                value.Offset |= ReadSpanByteOrThrow(span, ref i);
             }
 
             // offset2
             if ((instruction & 0b0000_0010) != 0)
             {
-                value.Offset |= span[i++] << 8;
+                value.Offset |= ReadSpanByteOrThrow(span, ref i) << 8;
             }
 
             // offset3
             if ((instruction & 0b0000_0100) != 0)
             {
-                value.Offset |= span[i++] << 16;
+                value.Offset |= ReadSpanByteOrThrow(span, ref i) << 16;
             }
 
             // offset4
             if ((instruction & 0b0000_1000) != 0)
             {
-                value.Offset |= span[i++] << 24;
+                value.Offset |= ReadSpanByteOrThrow(span, ref i) << 24;
             }
 
             // size1
             if ((instruction & 0b0001_0000) != 0)
             {
-                value.Size = span[i++];
+                value.Size = ReadSpanByteOrThrow(span, ref i);
             }
 
             // size2
             if ((instruction & 0b0010_0000) != 0)
             {
-                value.Size |= span[i++] << 8;
+                value.Size |= ReadSpanByteOrThrow(span, ref i) << 8;
             }
 
             // size3
             if ((instruction & 0b0100_0000) != 0)
             {
-                value.Size |= span[i++] << 16;
+                value.Size |= ReadSpanByteOrThrow(span, ref i) << 16;
             }
         }
 
         stream = stream.Slice(i);
         return value;
+    }
+
+    private static int ReadByteOrThrow(Stream stream)
+    {
+        int value = stream.ReadByte();
+        if (value < 0)
+        {
+            throw new EndOfStreamException();
+        }
+
+        return value;
+    }
+
+    private static int ReadSpanByteOrThrow(ReadOnlySpan<byte> span, ref int index)
+    {
+        if ((uint)index >= (uint)span.Length)
+        {
+            throw new EndOfStreamException();
+        }
+
+        return span[index++];
     }
 }

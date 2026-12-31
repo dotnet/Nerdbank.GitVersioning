@@ -1,7 +1,10 @@
 ﻿// Copyright (c) .NET Foundation and Contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
+using System;
 using System.IO;
+using System.Threading.Tasks;
+using Nerdbank.GitVersioning;
 using Nerdbank.GitVersioning.ManagedGit;
 using Xunit;
 
@@ -37,6 +40,28 @@ public class GitPackDeltafiedStreamTests
             deltafiedStream.ReadAll(actual);
 
             Assert.Equal(expected, actual);
+        }
+    }
+
+    [Test]
+    [Timeout(5_000)]
+    public async Task TruncatedDelta_ThrowsInsteadOfHanging(CancellationToken cancellationToken)
+    {
+        // Insert instruction claims 5 bytes but the delta stream ends immediately.
+        // A zero-byte read previously left the instruction incomplete and spun forever.
+        using (Stream baseStream = new MemoryStream(new byte[] { 1, 2, 3, 4, 5 }))
+        using (Stream deltaStream = new MemoryStream(new byte[]
+        {
+            5, // base object length
+            5, // result length
+            0b_0000_0101, // insert 5 bytes, with no payload
+        }))
+        using (var deltafiedStream = new GitPackDeltafiedStream(baseStream, deltaStream))
+        {
+            Task task = Task.Run(() => Assert.ThrowsAny<Exception>(() => deltafiedStream.CopyTo(Stream.Null)));
+            Task completed = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(4), cancellationToken));
+            Assert.Same(task, completed);
+            await task;
         }
     }
 }
