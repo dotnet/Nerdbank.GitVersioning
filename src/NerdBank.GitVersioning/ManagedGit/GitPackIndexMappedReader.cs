@@ -40,9 +40,11 @@ public unsafe class GitPackIndexMappedReader : GitPackIndexReader
             throw new ArgumentNullException(nameof(stream));
         }
 
+        // Use the file length rather than the mapped view capacity. On Windows the view is rounded
+        // up to the allocation granularity, which would otherwise hide a truncated index.
+        this.capacity = stream.Length;
         this.file = MemoryMappedFile.CreateFromFile(stream, mapName: null, capacity: 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: false);
         this.accessor = this.file.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
-        this.capacity = this.accessor.Capacity;
         this.accessor.SafeMemoryMappedViewHandle.AcquirePointer(ref this.ptr);
     }
 

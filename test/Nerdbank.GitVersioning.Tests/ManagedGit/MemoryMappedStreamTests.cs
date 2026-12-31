@@ -23,7 +23,9 @@ public class MemoryMappedStreamTests
             using (MemoryMappedViewAccessor accessor = file.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read))
             using (var stream = new MemoryMappedStream(accessor))
             {
-                Assert.Equal(4, stream.Length);
+                // Memory-mapped views can be larger than the file (Windows rounds up to the
+                // allocation granularity), so assert against the stream length rather than 4.
+                Assert.True(stream.Length >= 4);
 
                 stream.Position = 2;
                 Assert.Equal(2, stream.Position);
