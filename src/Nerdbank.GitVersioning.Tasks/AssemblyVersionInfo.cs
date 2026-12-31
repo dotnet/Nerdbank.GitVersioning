@@ -616,6 +616,11 @@ namespace Nerdbank.GitVersioning.Tasks
                     if (keyFile.Extension.Equals(".snk", StringComparison.OrdinalIgnoreCase))
                     {
                         byte[] keyBytes = File.ReadAllBytes(keyFile.FullName);
+                        if (keyBytes.Length == 0)
+                        {
+                            throw new ArgumentException("Invalid keypair");
+                        }
+
                         bool publicKeyOnly = keyBytes[0] != 0x07;
                         publicKeyBytes = publicKeyOnly ? keyBytes : GetPublicKeyFromKeyPair(keyBytes);
                     }

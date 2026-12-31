@@ -47,7 +47,12 @@ public unsafe class MemoryMappedStream : Stream
         get => this.position;
         set
         {
-            this.position = (int)value;
+            if (value < 0 || value > this.length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
+            this.position = value;
         }
     }
 
@@ -64,7 +69,7 @@ public unsafe class MemoryMappedStream : Stream
             throw new ObjectDisposedException(nameof(MemoryMappedStream));
         }
 
-        int read = (int)Math.Min(count, this.length - this.position);
+        int read = this.GetBytesToRead(count);
 
         new Span<byte>(this.ptr + this.position, read)
             .CopyTo(buffer.AsSpan(offset, count));
@@ -82,7 +87,7 @@ public unsafe class MemoryMappedStream : Stream
             throw new ObjectDisposedException(nameof(MemoryMappedStream));
         }
 
-        int read = (int)Math.Min(buffer.Length, this.length - this.position);
+        int read = this.GetBytesToRead(buffer.Length);
 
         new Span<byte>(this.ptr + this.position, read)
             .CopyTo(buffer);
@@ -154,5 +159,16 @@ public unsafe class MemoryMappedStream : Stream
         }
 
         base.Dispose(disposing);
+    }
+
+    private int GetBytesToRead(int requested)
+    {
+        if (this.position < 0 || this.position > this.length)
+        {
+            throw new IOException("The stream position is outside the bounds of the memory-mapped file.");
+        }
+
+        long remaining = this.length - this.position;
+        return (int)Math.Min(requested, remaining);
     }
 }

@@ -99,7 +99,11 @@ public class GitPackDeltafiedStream : Stream
             canRead = Math.Min(buffer.Length - read, instruction.Size - this.offset);
             didRead = source.Read(buffer.Slice(read, canRead));
 
-            Debug.Assert(didRead != 0);
+            if (didRead == 0)
+            {
+                throw new GitException("The pack delta stream ended before the current instruction completed.");
+            }
+
             read += didRead;
             this.offset += didRead;
         }

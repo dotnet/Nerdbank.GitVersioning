@@ -177,4 +177,20 @@ public class DeltaStreamReaderTests
                 Assert.Equal(838, instruction.Size);
             });
     }
+
+    [Test]
+    public void TruncatedCopyInstruction_ThrowsEndOfStreamException()
+    {
+        using (Stream stream = new MemoryStream(new byte[] { 0b_1000_0001 }))
+        {
+            Assert.Throws<EndOfStreamException>(() => DeltaStreamReader.Read(stream));
+        }
+    }
+
+    [Test]
+    public void TruncatedCopyInstruction_Memory_ThrowsEndOfStreamException()
+    {
+        var memory = new ReadOnlyMemory<byte>(new byte[] { 0b_1000_0001 });
+        Assert.Throws<EndOfStreamException>(() => DeltaStreamReader.Read(ref memory));
+    }
 }
