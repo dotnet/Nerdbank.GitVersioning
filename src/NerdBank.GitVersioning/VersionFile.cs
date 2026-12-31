@@ -3,7 +3,6 @@
 
 #nullable enable
 
-using System.Runtime.ExceptionServices;
 using EditorConfig.Core;
 using Newtonsoft.Json;
 using Validation;
@@ -155,8 +154,10 @@ public abstract class VersionFile
         }
         catch (JsonSerializationException ex) when (ex.InnerException is ArgumentException)
         {
-            ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
-            throw; // unreachable, but required by the compiler
+            // Setter validation failures are wrapped by Newtonsoft.Json. Rethrow the
+            // serialization exception so callers still see the JSON path, and so this
+            // is not treated as unreadable JSON.
+            throw;
         }
         catch (JsonException)
         {

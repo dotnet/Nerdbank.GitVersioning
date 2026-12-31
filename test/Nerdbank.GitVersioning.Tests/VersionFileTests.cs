@@ -958,7 +958,8 @@ public abstract class VersionFileTests : RepoTestBase
             "{ \"version\": \"1.2\", \"gitCommitIdPrefix\": \"g;injected\" }");
 
         using GitContext context = this.CreateGitContext(this.RepoPath);
-        Assert.Throws<ArgumentException>(() => context.VersionFile.GetVersion());
+        JsonSerializationException ex = Assert.Throws<JsonSerializationException>(() => context.VersionFile.GetVersion());
+        Assert.IsType<ArgumentException>(ex.InnerException);
     }
 
     private void AssertPathHasVersion(string committish, string absolutePath, VersionOptions expected)
