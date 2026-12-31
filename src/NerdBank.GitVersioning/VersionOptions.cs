@@ -293,6 +293,7 @@ public class VersionOptions : IEquatable<VersionOptions>
     /// <summary>
     /// Gets or sets the prefix for git commit id in version.
     /// Because of semver rules the prefix must lead with a [A-z_] character (not a number) and it cannot be the empty string.
+    /// Subsequent characters may be letters, digits, hyphens, underscores, or periods.
     /// If <see langword="null"/> 'g' will be used.
     /// </summary>
     /// <value>A prefix for git commit id.</value>
@@ -311,6 +312,21 @@ public class VersionOptions : IEquatable<VersionOptions>
             if (first < 'A' || (first > 'Z' && first < 'a' && first != '_') || first > 'z')
             {
                 throw new ArgumentException(nameof(value), $"{nameof(this.GitCommitIdPrefix)} must lead with a [A-z_] character (not a number)");
+            }
+
+            for (int i = 1; i < value.Length; i++)
+            {
+                char c = value[i];
+                bool valid = (c >= '0' && c <= '9')
+                    || (c >= 'A' && c <= 'Z')
+                    || (c >= 'a' && c <= 'z')
+                    || c == '-'
+                    || c == '_'
+                    || c == '.';
+                if (!valid)
+                {
+                    throw new ArgumentException(nameof(value), $"{nameof(this.GitCommitIdPrefix)} may only contain letters, digits, hyphens, underscores, and periods after the first character.");
+                }
             }
 
             this.SetIfNotReadOnly(ref this.gitCommitIdPrefix, value);

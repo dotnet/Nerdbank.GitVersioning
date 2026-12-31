@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using System.Runtime.ExceptionServices;
 using EditorConfig.Core;
 using Newtonsoft.Json;
 using Validation;
@@ -151,6 +152,11 @@ public abstract class VersionFile
         try
         {
             return JsonConvert.DeserializeObject<VersionOptions>(jsonContent, VersionOptions.GetJsonSettings(repoRelativeBaseDirectory: repoRelativeBaseDirectory));
+        }
+        catch (JsonSerializationException ex) when (ex.InnerException is ArgumentException)
+        {
+            ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+            throw; // unreachable, but required by the compiler
         }
         catch (JsonException)
         {

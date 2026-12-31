@@ -37,6 +37,51 @@ public class SemanticVersionTests
     }
 
     [Test]
+    [Arguments("-pre\"")]
+    [Arguments("-pre\ninjected")]
+    [Arguments("prefix-pre")]
+    [Arguments("-pre extra")]
+    [Arguments("-pre;")]
+    [Arguments("-pre$")]
+    public void Ctor_RejectsMalformedPrerelease(string prerelease)
+    {
+        Assert.Throws<ArgumentException>(() => new SemanticVersion(new Version(1, 2), prerelease));
+    }
+
+    [Test]
+    [Arguments("+build\"")]
+    [Arguments("+build\ninjected")]
+    [Arguments("prefix+build")]
+    [Arguments("+build extra")]
+    [Arguments("+build;")]
+    [Arguments("+build$")]
+    public void Ctor_RejectsMalformedBuildMetadata(string buildMetadata)
+    {
+        Assert.Throws<ArgumentException>(() => new SemanticVersion(new Version(1, 2), buildMetadata: buildMetadata));
+    }
+
+    [Test]
+    [Arguments("-pre")]
+    [Arguments("-pre.release")]
+    [Arguments("-{height}")]
+    [Arguments("-beta.{height}")]
+    public void Ctor_AcceptsValidPrerelease(string prerelease)
+    {
+        var sv = new SemanticVersion(new Version(1, 2), prerelease);
+        Assert.Equal(prerelease, sv.Prerelease);
+    }
+
+    [Test]
+    [Arguments("+build")]
+    [Arguments("+build.metadata")]
+    [Arguments("+{height}")]
+    public void Ctor_AcceptsValidBuildMetadata(string buildMetadata)
+    {
+        var sv = new SemanticVersion(new Version(1, 2), buildMetadata: buildMetadata);
+        Assert.Equal(buildMetadata, sv.BuildMetadata);
+    }
+
+    [Test]
     public void Ctor_NormalizesNullPreleaseAndBuildMetadata()
     {
         var sv = new SemanticVersion(new Version(1, 2));

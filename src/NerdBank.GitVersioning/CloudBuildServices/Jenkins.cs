@@ -39,7 +39,7 @@ internal class Jenkins : ICloudBuild
     {
         WriteVersionFile(buildNumber);
 
-        stdout.WriteLine($"## GIT_VERSION: {buildNumber}");
+        stdout.WriteLine($"## GIT_VERSION: {CloudBuildEscaping.ReplaceLineBreaks(buildNumber)}");
 
         return new Dictionary<string, string>
         {
@@ -67,6 +67,6 @@ internal class Jenkins : ICloudBuild
 
         string versionFilePath = Path.Combine(workspacePath, "jenkins_build_number.txt");
 
-        Utilities.FileOperationWithRetry(() => File.WriteAllText(versionFilePath, buildNumber, UTF8NoBOM));
+        Utilities.FileOperationWithRetry(() => File.WriteAllText(versionFilePath, CloudBuildEscaping.ReplaceLineBreaks(buildNumber), UTF8NoBOM));
     }
 }

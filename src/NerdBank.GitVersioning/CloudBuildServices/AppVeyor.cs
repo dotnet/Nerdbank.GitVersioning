@@ -43,15 +43,44 @@ internal class AppVeyor : ICloudBuild
     public IReadOnlyDictionary<string, string> SetCloudBuildNumber(string buildNumber, TextWriter stdout, TextWriter stderr)
     {
         // We ignore exit code so as to not fail the build when the cloud build number is not unique.
-        RunAppveyor($"UpdateBuild -Version \"{buildNumber}\"", stdout, stderr);
+        RunAppveyor($"UpdateBuild -Version {CloudBuildEscaping.QuoteWindowsArgument(buildNumber)}", stdout, stderr);
         return new Dictionary<string, string>();
     }
 
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> SetCloudBuildVariable(string name, string value, TextWriter stdout, TextWriter stderr)
     {
-        RunAppveyor($"SetVariable -Name {name} -Value \"{value}\"", stdout, stderr);
+        RunAppveyor($"SetVariable -Name {FormatAppVeyorName(name)} -Value {CloudBuildEscaping.QuoteWindowsArgument(value)}", stdout, stderr);
         return new Dictionary<string, string>();
+    }
+
+    /// <summary>
+    /// Formats an AppVeyor variable name for the command line, quoting it only when required.
+    /// </summary>
+    /// <param name="name">The variable name.</param>
+    /// <returns>The formatted name.</returns>
+    private static string FormatAppVeyorName(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return CloudBuildEscaping.QuoteWindowsArgument(name);
+        }
+
+        foreach (char c in name)
+        {
+            bool simple = (c >= '0' && c <= '9')
+                || (c >= 'A' && c <= 'Z')
+                || (c >= 'a' && c <= 'z')
+                || c == '_'
+                || c == '.'
+                || c == '-';
+            if (!simple)
+            {
+                return CloudBuildEscaping.QuoteWindowsArgument(name);
+            }
+        }
+
+        return name;
     }
 
     private static void RunAppveyor(string args, TextWriter stdout, TextWriter stderr)

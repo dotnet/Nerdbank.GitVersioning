@@ -255,4 +255,33 @@ public class VersionOptionsTests
         };
         Assert.Equal(npvo4a, npvo1a); // Equal because we haven't changed defaults.
     }
+
+    [Test]
+    [Arguments("g")]
+    [Arguments("git")]
+    [Arguments("_commit")]
+    [Arguments("G1")]
+    [Arguments("g.sha")]
+    [Arguments("g-sha")]
+    [Arguments("g_sha")]
+    public void GitCommitIdPrefix_AcceptsValidValues(string prefix)
+    {
+        var options = new VersionOptions { GitCommitIdPrefix = prefix };
+        Assert.Equal(prefix, options.GitCommitIdPrefix);
+    }
+
+    [Test]
+    [Arguments("g\"")]
+    [Arguments("g\n")]
+    [Arguments("g;")]
+    [Arguments("g sha")]
+    [Arguments("g$")]
+    [Arguments("g+sha")]
+    [Arguments("1git")]
+    [Arguments("-git")]
+    public void GitCommitIdPrefix_RejectsMalformedValues(string prefix)
+    {
+        var options = new VersionOptions();
+        Assert.Throws<ArgumentException>(() => options.GitCommitIdPrefix = prefix);
+    }
 }
