@@ -706,6 +706,71 @@ namespace Nerdbank.GitVersioning.Tasks
                 this.CodeBuilder.AppendLine();
             }
 
+            /// <summary>
+            /// Escapes a value for a C-style string literal used by C#, F#, and G#.
+            /// </summary>
+            /// <param name="value">The raw value.</param>
+            /// <returns>The escaped value, without surrounding quotes.</returns>
+            protected static string EscapeCStyleStringLiteral(string value)
+            {
+                if (string.IsNullOrEmpty(value))
+                {
+                    return value ?? string.Empty;
+                }
+
+                var builder = new StringBuilder(value.Length);
+                foreach (char c in value)
+                {
+                    switch (c)
+                    {
+                        case '\\':
+                            builder.Append("\\\\");
+                            break;
+                        case '"':
+                            builder.Append("\\\"");
+                            break;
+                        case '\0':
+                            builder.Append("\\0");
+                            break;
+                        case '\a':
+                            builder.Append("\\a");
+                            break;
+                        case '\b':
+                            builder.Append("\\b");
+                            break;
+                        case '\f':
+                            builder.Append("\\f");
+                            break;
+                        case '\n':
+                            builder.Append("\\n");
+                            break;
+                        case '\r':
+                            builder.Append("\\r");
+                            break;
+                        case '\t':
+                            builder.Append("\\t");
+                            break;
+                        case '\v':
+                            builder.Append("\\v");
+                            break;
+                        default:
+                            if (char.IsControl(c))
+                            {
+                                builder.Append("\\u");
+                                builder.Append(((int)c).ToString("x4"));
+                            }
+                            else
+                            {
+                                builder.Append(c);
+                            }
+
+                            break;
+                    }
+                }
+
+                return builder.ToString();
+            }
+
             protected void AddCodeComment(string comment, string token)
             {
                 var sr = new StringReader(comment);
@@ -716,6 +781,13 @@ namespace Nerdbank.GitVersioning.Tasks
                     this.CodeBuilder.AppendLine(line);
                 }
             }
+
+            /// <summary>
+            /// Escapes a value for inclusion in a language-specific string literal.
+            /// </summary>
+            /// <param name="value">The raw value.</param>
+            /// <returns>The escaped value, without surrounding quotes.</returns>
+            protected abstract string EscapeStringLiteral(string value);
         }
 
         private class FSharpCodeGenerator : CodeGenerator
@@ -742,7 +814,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void AddThisAssemblyMember(string name, string value)
             {
-                this.CodeBuilder.AppendLine($"  static member internal {name} = \"{value}\"");
+                this.CodeBuilder.AppendLine($"  static member internal {name} = \"{this.EscapeStringLiteral(value)}\"");
             }
 
             internal override void AddThisAssemblyMember(string name, bool value)
@@ -767,7 +839,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void DeclareAttribute(Type type, string arg)
             {
-                this.CodeBuilder.AppendLine($"[<assembly: global.{type.FullName}(\"{arg}\")>]");
+                this.CodeBuilder.AppendLine($"[<assembly: global.{type.FullName}(\"{this.EscapeStringLiteral(arg)}\")>]");
             }
 
             internal override void EndThisAssemblyClass()
@@ -785,6 +857,9 @@ namespace Nerdbank.GitVersioning.Tasks
                 this.CodeBuilder.AppendLine("#endif");
                 this.CodeBuilder.AppendLine("type internal ThisAssembly() =");
             }
+
+            /// <inheritdoc/>
+            protected override string EscapeStringLiteral(string value) => EscapeCStyleStringLiteral(value);
         }
 
         private class GSharpCodeGenerator : CodeGenerator
@@ -813,7 +888,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void DeclareAttribute(Type type, string arg)
             {
-                this.CodeBuilder.AppendLine($"@assembly: {type.FullName}(\"{arg}\")");
+                this.CodeBuilder.AppendLine($"@assembly: {type.FullName}(\"{this.EscapeStringLiteral(arg)}\")");
             }
 
             internal override void StartThisAssemblyClass()
@@ -826,7 +901,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void AddThisAssemblyMember(string name, string value)
             {
-                this.CodeBuilder.AppendLine($"    internal let {name} string = \"{value}\"");
+                this.CodeBuilder.AppendLine($"    internal let {name} string = \"{this.EscapeStringLiteral(value)}\"");
             }
 
             internal override void AddThisAssemblyMember(string name, bool value)
@@ -844,6 +919,9 @@ namespace Nerdbank.GitVersioning.Tasks
                 this.CodeBuilder.AppendLine("  }");
                 this.CodeBuilder.AppendLine("}");
             }
+
+            /// <inheritdoc/>
+            protected override string EscapeStringLiteral(string value) => EscapeCStyleStringLiteral(value);
         }
 
         private class CSharpCodeGenerator : CodeGenerator
@@ -865,7 +943,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void DeclareAttribute(Type type, string arg)
             {
-                this.CodeBuilder.AppendLine($"[assembly: global::{type.FullName}(\"{arg}\")]");
+                this.CodeBuilder.AppendLine($"[assembly: global::{type.FullName}(\"{this.EscapeStringLiteral(arg)}\")]");
             }
 
             internal override void StartThisAssemblyClass()
@@ -886,7 +964,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void AddThisAssemblyMember(string name, string value)
             {
-                this.CodeBuilder.AppendLine($"    internal const string {name} = \"{value}\";");
+                this.CodeBuilder.AppendLine($"    internal const string {name} = \"{this.EscapeStringLiteral(value)}\";");
             }
 
             internal override void AddThisAssemblyMember(string name, bool value)
@@ -908,6 +986,9 @@ namespace Nerdbank.GitVersioning.Tasks
                     this.CodeBuilder.AppendLine("}");
                 }
             }
+
+            /// <inheritdoc/>
+            protected override string EscapeStringLiteral(string value) => EscapeCStyleStringLiteral(value);
         }
 
         private class VisualBasicCodeGenerator : CodeGenerator
@@ -929,7 +1010,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void DeclareAttribute(Type type, string arg)
             {
-                this.CodeBuilder.AppendLine($"<Assembly: Global.{type.FullName}(\"{arg}\")>");
+                this.CodeBuilder.AppendLine($"<Assembly: Global.{type.FullName}(\"{this.EscapeStringLiteral(arg)}\")>");
             }
 
             internal override void StartThisAssemblyClass()
@@ -953,7 +1034,7 @@ namespace Nerdbank.GitVersioning.Tasks
 
             internal override void AddThisAssemblyMember(string name, string value)
             {
-                this.CodeBuilder.AppendLine($"    Friend Const {name} As String = \"{value}\"");
+                this.CodeBuilder.AppendLine($"    Friend Const {name} As String = \"{this.EscapeStringLiteral(value)}\"");
             }
 
             internal override void AddThisAssemblyMember(string name, bool value)
@@ -974,6 +1055,36 @@ namespace Nerdbank.GitVersioning.Tasks
                 {
                     this.CodeBuilder.AppendLine("End Namespace");
                 }
+            }
+
+            /// <inheritdoc/>
+            protected override string EscapeStringLiteral(string value)
+            {
+                if (string.IsNullOrEmpty(value))
+                {
+                    return value ?? string.Empty;
+                }
+
+                var builder = new StringBuilder(value.Length);
+                foreach (char c in value)
+                {
+                    if (c == '"')
+                    {
+                        builder.Append("\"\"");
+                    }
+                    else if (char.IsControl(c))
+                    {
+                        builder.Append("\" & ChrW(");
+                        builder.Append((int)c);
+                        builder.Append(") & \"");
+                    }
+                    else
+                    {
+                        builder.Append(c);
+                    }
+                }
+
+                return builder.ToString();
             }
         }
     }

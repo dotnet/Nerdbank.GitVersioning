@@ -931,6 +931,37 @@ public abstract class VersionFileTests : RepoTestBase
         Assert.Equal("1.2-alpha", childOptions.Version.ToString());
     }
 
+    [Test]
+    public void Prerelease_RejectsMalformedInheritedValue()
+    {
+        VersionOptions parent = new VersionOptions
+        {
+            Version = SemanticVersion.Parse("1.2"),
+        };
+        this.WriteVersionFile(parent);
+
+        string childDirectory = Path.Combine(this.RepoPath, "child");
+        Directory.CreateDirectory(childDirectory);
+        File.WriteAllText(
+            Path.Combine(childDirectory, VersionFile.JsonFileName),
+            "{ \"inherit\": true, \"prerelease\": \"beta\\\";injected\" }");
+
+        using GitContext context = this.CreateGitContext(childDirectory);
+        Assert.Throws<ArgumentException>(() => context.VersionFile.GetVersion());
+    }
+
+    [Test]
+    public void GitCommitIdPrefix_RejectsMalformedValueFromVersionJson()
+    {
+        File.WriteAllText(
+            this.versionJsonPath,
+            "{ \"version\": \"1.2\", \"gitCommitIdPrefix\": \"g;injected\" }");
+
+        using GitContext context = this.CreateGitContext(this.RepoPath);
+        JsonSerializationException ex = Assert.Throws<JsonSerializationException>(() => context.VersionFile.GetVersion());
+        Assert.IsType<ArgumentException>(ex.InnerException);
+    }
+
     private void AssertPathHasVersion(string committish, string absolutePath, VersionOptions expected)
     {
         VersionOptions actual = this.GetVersionOptions(absolutePath, committish);

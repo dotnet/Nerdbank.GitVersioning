@@ -294,9 +294,7 @@ END
 
             internal void AddDefine(string name, string value)
             {
-                string escapedValue = value.Replace("\\", "\\\\");
-
-                this.CodeBuilder.AppendLine($"#define {name} NBGV_VERSION_STRING(\"{escapedValue}\")");
+                this.CodeBuilder.AppendLine($"#define {name} NBGV_VERSION_STRING(\"{EscapeCStringLiteral(value)}\")");
             }
 
             internal void EndFile()
@@ -319,6 +317,57 @@ END
                     this.CodeBuilder.Append(token);
                     this.CodeBuilder.AppendLine(line);
                 }
+            }
+
+            /// <summary>
+            /// Escapes a value for inclusion in a C/C++ string literal.
+            /// </summary>
+            /// <param name="value">The raw value.</param>
+            /// <returns>The escaped value, without surrounding quotes.</returns>
+            private static string EscapeCStringLiteral(string value)
+            {
+                if (string.IsNullOrEmpty(value))
+                {
+                    return value ?? string.Empty;
+                }
+
+                var builder = new StringBuilder(value.Length);
+                foreach (char c in value)
+                {
+                    switch (c)
+                    {
+                        case '\\':
+                            builder.Append("\\\\");
+                            break;
+                        case '"':
+                            builder.Append("\\\"");
+                            break;
+                        case '\n':
+                            builder.Append("\\n");
+                            break;
+                        case '\r':
+                            builder.Append("\\r");
+                            break;
+                        case '\t':
+                            builder.Append("\\t");
+                            break;
+                        default:
+                            if (char.IsControl(c))
+                            {
+                                // Always emit three octal digits so a following digit cannot extend the escape.
+                                builder.Append('\\');
+                                builder.Append(Convert.ToString(c, 8).PadLeft(3, '0'));
+                            }
+                            else
+                            {
+                                builder.Append(c);
+                            }
+
+                            break;
+                    }
+                }
+
+                return builder.ToString();
             }
         }
     }

@@ -14,6 +14,26 @@ namespace Nerdbank.GitVersioning;
 public class SemanticVersion : IEquatable<SemanticVersion>
 {
     /// <summary>
+    /// The unanchored regex pattern that a prerelease must match.
+    /// </summary>
+    /// <remarks>
+    /// Keep in sync with the regex for the version field found in the version.schema.json file.
+    /// This fragment is composed into <see cref="FullSemVerWithMacrosPattern"/>, so it is not anchored.
+    /// Standalone validation uses <see cref="PrereleasePattern"/>.
+    /// </remarks>
+    private const string PrereleasePatternExpression = "-(?:[\\da-z\\-]+|\\{height\\})(?:\\.(?:[\\da-z\\-]+|\\{height\\}))*";
+
+    /// <summary>
+    /// The unanchored regex pattern that build metadata must match.
+    /// </summary>
+    /// <remarks>
+    /// Keep in sync with the regex for the version field found in the version.schema.json file.
+    /// This fragment is composed into <see cref="FullSemVerWithMacrosPattern"/>, so it is not anchored.
+    /// Standalone validation uses <see cref="BuildMetadataPattern"/>.
+    /// </remarks>
+    private const string BuildMetadataPatternExpression = "\\+(?:[\\da-z\\-]+|\\{height\\})(?:\\.(?:[\\da-z\\-]+|\\{height\\}))*";
+
+    /// <summary>
     /// The regular expression with capture groups for semantic versioning.
     /// It considers PATCH to be optional and permits the 4th Revision component.
     /// </summary>
@@ -23,20 +43,14 @@ public class SemanticVersion : IEquatable<SemanticVersion>
     private static readonly Regex FullSemVerPattern = new Regex(@"^v?(?<major>0|[1-9][0-9]*)\.(?<minor>0|[1-9][0-9]*)(?:\.(?<patch>0|[1-9][0-9]*)(?:\.(?<revision>0|[1-9][0-9]*))?)?(?<prerelease>-[\da-z\-]+(?:\.[\da-z\-]+)*)?(?<buildMetadata>\+[\da-z\-]+(?:\.[\da-z\-]+)*)?$", RegexOptions.IgnoreCase);
 
     /// <summary>
-    /// The regex pattern that a prerelease must match.
+    /// The regex pattern that a prerelease must match in its entirety.
     /// </summary>
-    /// <remarks>
-    /// Keep in sync with the regex for the version field found in the version.schema.json file.
-    /// </remarks>
-    private static readonly Regex PrereleasePattern = new Regex("-(?:[\\da-z\\-]+|\\{height\\})(?:\\.(?:[\\da-z\\-]+|\\{height\\}))*", RegexOptions.IgnoreCase);
+    private static readonly Regex PrereleasePattern = new Regex("^" + PrereleasePatternExpression + "$", RegexOptions.IgnoreCase);
 
     /// <summary>
-    /// The regex pattern that build metadata must match.
+    /// The regex pattern that build metadata must match in its entirety.
     /// </summary>
-    /// <remarks>
-    /// Keep in sync with the regex for the version field found in the version.schema.json file.
-    /// </remarks>
-    private static readonly Regex BuildMetadataPattern = new Regex("\\+(?:[\\da-z\\-]+|\\{height\\})(?:\\.(?:[\\da-z\\-]+|\\{height\\}))*", RegexOptions.IgnoreCase);
+    private static readonly Regex BuildMetadataPattern = new Regex("^" + BuildMetadataPatternExpression + "$", RegexOptions.IgnoreCase);
 
     /// <summary>
     /// The regular expression with capture groups for semantic versioning,
@@ -45,7 +59,7 @@ public class SemanticVersion : IEquatable<SemanticVersion>
     /// <remarks>
     /// Keep in sync with the regex for the version field found in the version.schema.json file.
     /// </remarks>
-    private static readonly Regex FullSemVerWithMacrosPattern = new Regex("^v?(?<major>0|[1-9][0-9]*)\\.(?<minor>0|[1-9][0-9]*)(?:\\.(?<patch>0|[1-9][0-9]*)(?:\\.(?<revision>0|[1-9][0-9]*))?)?(?<prerelease>" + PrereleasePattern + ")?(?<buildMetadata>" + BuildMetadataPattern + ")?$", RegexOptions.IgnoreCase);
+    private static readonly Regex FullSemVerWithMacrosPattern = new Regex("^v?(?<major>0|[1-9][0-9]*)\\.(?<minor>0|[1-9][0-9]*)(?:\\.(?<patch>0|[1-9][0-9]*)(?:\\.(?<revision>0|[1-9][0-9]*))?)?(?<prerelease>" + PrereleasePatternExpression + ")?(?<buildMetadata>" + BuildMetadataPatternExpression + ")?$", RegexOptions.IgnoreCase);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SemanticVersion"/> class.
@@ -383,6 +397,6 @@ public class SemanticVersion : IEquatable<SemanticVersion>
             return;
         }
 
-        Requires.Argument(pattern.IsMatch(input), parameterName, $"The prerelease must match the pattern \"{pattern}\".");
+        Requires.Argument(pattern.IsMatch(input), parameterName, $"The {parameterName} must match the pattern \"{pattern}\".");
     }
 }

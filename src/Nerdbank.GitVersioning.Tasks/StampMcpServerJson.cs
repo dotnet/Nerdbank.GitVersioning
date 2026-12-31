@@ -59,7 +59,7 @@ public class StampMcpServerJson : Microsoft.Build.Utilities.Task
 
             // Read the server.json file and replace version placeholders
             string jsonContent = File.ReadAllText(sourceServerJson);
-            jsonContent = jsonContent.Replace("\"0.0.0-placeholder\"", $"\"{this.Version}\"");
+            jsonContent = jsonContent.Replace("\"0.0.0-placeholder\"", $"\"{EscapeJsonString(this.Version)}\"");
 
             File.WriteAllText(outputServerJson, jsonContent);
             this.Log.LogMessage(MessageImportance.Low, $"Stamped version '{this.Version}' into server.json: {outputServerJson}");
@@ -70,5 +70,61 @@ public class StampMcpServerJson : Microsoft.Build.Utilities.Task
         }
 
         return !this.Log.HasLoggedErrors;
+    }
+
+    /// <summary>
+    /// Escapes a value for inclusion in a JSON string literal.
+    /// </summary>
+    /// <param name="value">The raw value.</param>
+    /// <returns>The escaped value, without surrounding quotes.</returns>
+    private static string EscapeJsonString(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return value ?? string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder(value.Length);
+        foreach (char c in value)
+        {
+            switch (c)
+            {
+                case '\\':
+                    builder.Append("\\\\");
+                    break;
+                case '"':
+                    builder.Append("\\\"");
+                    break;
+                case '\b':
+                    builder.Append("\\b");
+                    break;
+                case '\f':
+                    builder.Append("\\f");
+                    break;
+                case '\n':
+                    builder.Append("\\n");
+                    break;
+                case '\r':
+                    builder.Append("\\r");
+                    break;
+                case '\t':
+                    builder.Append("\\t");
+                    break;
+                default:
+                    if (char.IsControl(c))
+                    {
+                        builder.Append("\\u");
+                        builder.Append(((int)c).ToString("x4"));
+                    }
+                    else
+                    {
+                        builder.Append(c);
+                    }
+
+                    break;
+            }
+        }
+
+        return builder.ToString();
     }
 }

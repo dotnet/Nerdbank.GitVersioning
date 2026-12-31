@@ -545,4 +545,51 @@ End Class{nsEnd}
 
         Assert.Equal(expected, built);
     }
+
+    [Test, TestExecutor<SkipOnPlatformNotSupportedExceptionExecutor>]
+    [Arguments("c#", "internal const string AssemblyInformationalVersion = \"1.2.3-beta\\\"injected\";")]
+    [Arguments("vb", "Friend Const AssemblyInformationalVersion As String = \"1.2.3-beta\"\"injected\"")]
+    [Arguments("f#", "static member internal AssemblyInformationalVersion = \"1.2.3-beta\\\"injected\"")]
+    [Arguments("g#", "internal let AssemblyInformationalVersion string = \"1.2.3-beta\\\"injected\"")]
+    public void Generators_EscapeQuotesInInformationalVersion(string language, string expectedFragment)
+    {
+        var info = new AssemblyVersionInfo
+        {
+            AssemblyVersion = "1.2.0.0",
+            AssemblyFileVersion = "1.2.3.0",
+            AssemblyInformationalVersion = "1.2.3-beta\"injected",
+            CodeLanguage = language,
+        };
+
+        string built = info.BuildCode();
+        Assert.Contains(expectedFragment, built);
+        Assert.DoesNotContain("beta\"injected\"", built.Replace("\"\"", string.Empty).Replace("\\\"", string.Empty));
+    }
+
+    [Test, TestExecutor<SkipOnPlatformNotSupportedExceptionExecutor>]
+    [Arguments("c#")]
+    [Arguments("vb")]
+    [Arguments("f#")]
+    [Arguments("g#")]
+    public void Generators_EscapeNewlinesInInformationalVersion(string language)
+    {
+        var info = new AssemblyVersionInfo
+        {
+            AssemblyVersion = "1.2.0.0",
+            AssemblyFileVersion = "1.2.3.0",
+            AssemblyInformationalVersion = "1.2.3-beta\ninjected",
+            CodeLanguage = language,
+        };
+
+        string built = info.BuildCode();
+        Assert.DoesNotContain("beta\ninjected", built);
+        if (language == "vb")
+        {
+            Assert.Contains("ChrW(10)", built);
+        }
+        else
+        {
+            Assert.Contains("\\n", built);
+        }
+    }
 }

@@ -152,6 +152,13 @@ public abstract class VersionFile
         {
             return JsonConvert.DeserializeObject<VersionOptions>(jsonContent, VersionOptions.GetJsonSettings(repoRelativeBaseDirectory: repoRelativeBaseDirectory));
         }
+        catch (JsonSerializationException ex) when (ex.InnerException is ArgumentException)
+        {
+            // Setter validation failures are wrapped by Newtonsoft.Json. Rethrow the
+            // serialization exception so callers still see the JSON path, and so this
+            // is not treated as unreadable JSON.
+            throw;
+        }
         catch (JsonException)
         {
             return null;

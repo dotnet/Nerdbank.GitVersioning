@@ -31,7 +31,7 @@ internal class VisualStudioTeamServices : ICloudBuild
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> SetCloudBuildNumber(string buildNumber, TextWriter stdout, TextWriter stderr)
     {
-        (stdout ?? Console.Out).WriteLine($"##vso[build.updatebuildnumber]{buildNumber}");
+        (stdout ?? Console.Out).WriteLine($"##vso[build.updatebuildnumber]{CloudBuildEscaping.EscapeAzurePipelinesData(buildNumber)}");
         return GetDictionaryFor("Build.BuildNumber", buildNumber);
     }
 
@@ -41,8 +41,10 @@ internal class VisualStudioTeamServices : ICloudBuild
         Utilities.FileOperationWithRetry(() =>
         {
             TextWriter output = stdout ?? Console.Out;
-            output.WriteLine($"##vso[task.setvariable variable={name};]{value}");
-            output.WriteLine($"##vso[task.setvariable variable={name};isOutput=true;]{value}");
+            string escapedName = CloudBuildEscaping.EscapeAzurePipelinesProperty(name);
+            string escapedValue = CloudBuildEscaping.EscapeAzurePipelinesData(value);
+            output.WriteLine($"##vso[task.setvariable variable={escapedName};]{escapedValue}");
+            output.WriteLine($"##vso[task.setvariable variable={escapedName};isOutput=true;]{escapedValue}");
         });
         return GetDictionaryFor(name, value);
     }

@@ -31,15 +31,17 @@ internal class TeamCity : ICloudBuild
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> SetCloudBuildNumber(string buildNumber, TextWriter stdout, TextWriter stderr)
     {
-        (stdout ?? Console.Out).WriteLine($"##teamcity[buildNumber '{buildNumber}']");
+        (stdout ?? Console.Out).WriteLine($"##teamcity[buildNumber '{CloudBuildEscaping.EscapeTeamCity(buildNumber)}']");
         return new Dictionary<string, string>();
     }
 
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> SetCloudBuildVariable(string name, string value, TextWriter stdout, TextWriter stderr)
     {
-        (stdout ?? Console.Out).WriteLine($"##teamcity[setParameter name='{name}' value='{value}']");
-        (stdout ?? Console.Out).WriteLine($"##teamcity[setParameter name='system.{name}' value='{value}']");
+        string escapedName = CloudBuildEscaping.EscapeTeamCity(name);
+        string escapedValue = CloudBuildEscaping.EscapeTeamCity(value);
+        (stdout ?? Console.Out).WriteLine($"##teamcity[setParameter name='{escapedName}' value='{escapedValue}']");
+        (stdout ?? Console.Out).WriteLine($"##teamcity[setParameter name='system.{escapedName}' value='{escapedValue}']");
 
         return new Dictionary<string, string>();
     }
